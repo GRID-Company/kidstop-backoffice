@@ -35,6 +35,8 @@ export function mapScanCandidateToMagicCard(
     availableStock: candidate.availableStock,
     totalStock: candidate.totalStock,
     imageUri: candidate.imageUrl,
+    matchedLanguage: candidate.matchedLanguage,
+    languagePrints: candidate.languagePrints,
     variants: [],
   };
 }

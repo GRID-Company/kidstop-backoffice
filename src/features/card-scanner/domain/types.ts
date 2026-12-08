@@ -1,4 +1,5 @@
 import type { CardLanguage } from '@/lib/api/schema-types';
+import type { ILanguagePrint } from '@/lib/types/language.types';
 
 export interface IPoint {
   x: number;
@@ -441,6 +442,8 @@ export interface ICardCandidate {
   totalStock: number;
   availableStock: boolean;
   isBestMatch: boolean;
+  matchedLanguage?: CardLanguage | null;
+  languagePrints?: ILanguagePrint[] | null;
 }
 
 export interface ICardSearchResponse {

@@ -19,6 +19,8 @@ export function mapScanCandidateToBulkCard(
     totalStock: candidate.totalStock,
     availableStock: candidate.availableStock,
     imageUri: candidate.imageUrl,
+    matchedLanguage: candidate.matchedLanguage,
+    languagePrints: candidate.languagePrints,
     inventoryCards: [],
     referencePrice: candidate.referencePrice,
   };

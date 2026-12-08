@@ -94,12 +94,21 @@ export type MagicCardScanSearchQuery = {
       totalStock: number;
       imageUri: string | null;
       language: Types.CardLanguage;
+      matchedLanguage: Types.CardLanguage | null;
+      languagePrints: Array<{
+        lang: string;
+        language: Types.CardLanguage | null;
+        name: string | null;
+        imageUri: string | null;
+      }> | null;
       inventoryCards: Array<{
         guid: string;
         condition: string;
         stock: number;
         purchasePrice: number | null;
         sellPrice: number | null;
+        name: string | null;
+        imageUri: string | null;
       }> | null;
       cardMetrics: {
         priceRetail: number | null;
@@ -125,6 +134,13 @@ export type MagicCardScanSearchQuery = {
       totalStock: number;
       imageUri: string | null;
       language: Types.CardLanguage;
+      matchedLanguage: Types.CardLanguage | null;
+      languagePrints: Array<{
+        lang: string;
+        language: Types.CardLanguage | null;
+        name: string | null;
+        imageUri: string | null;
+      }> | null;
     }>;
     aiResolved: {
       name: string | null;
@@ -523,6 +539,35 @@ export const MagicCardScanSearchDocument = {
                       },
                       {
                         kind: 'Field',
+                        name: { kind: 'Name', value: 'matchedLanguage' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'languagePrints' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'lang' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'language' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'name' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'imageUri' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
                         name: { kind: 'Name', value: 'inventoryCards' },
                         selectionSet: {
                           kind: 'SelectionSet',
@@ -546,6 +591,14 @@ export const MagicCardScanSearchDocument = {
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'sellPrice' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'name' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'imageUri' },
                             },
                           ],
                         },
@@ -651,6 +704,35 @@ export const MagicCardScanSearchDocument = {
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'language' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'matchedLanguage' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'languagePrints' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'lang' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'language' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'name' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'imageUri' },
+                            },
+                          ],
+                        },
                       },
                     ],
                   },

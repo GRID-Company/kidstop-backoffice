@@ -36,6 +36,7 @@ import { toMagicCard } from '../../adapters/mappers/card.mapper';
 import CardSearch from '@/shared/blocks/card-search';
 import LanguagePills, { LanguageFilter } from './card-detail/language-pills';
 import {
+  findLanguagePrint,
   getCardLanguageOptions,
   LANGUAGE_LABELS,
 } from '@/lib/types/language.types';
@@ -237,7 +238,16 @@ export default function MagicCardDetailModal({
     [metrics]
   );
 
-  const imageUri = detail?.imageUri ?? selectedCard?.imageUri;
+  const languagePrints = detail?.languagePrints ?? selectedCard?.languagePrints;
+  const activePrint = findLanguagePrint(
+    languagePrints,
+    languageFilter !== 'ALL' ? languageFilter : selectedLanguage
+  );
+  const imageUri =
+    activePrint?.imageUri ??
+    selectedVariant?.imageUri ??
+    detail?.imageUri ??
+    selectedCard?.imageUri;
   const name = detail?.name ?? selectedCard?.name;
   const edition = detail?.edition ?? selectedCard?.edition;
   const collectorNumber =
@@ -387,11 +397,23 @@ export default function MagicCardDetailModal({
                       <span className='font-medium'>
                         {
                           LANGUAGE_LABELS[
-                            (detail?.language ?? selectedCard?.language) ||
+                            activePrint?.language ??
+                              detail?.language ??
+                              selectedCard?.language ??
                               CardLanguage.English
                           ]
                         }
                       </span>
+                      {activePrint?.name && activePrint.name !== name && (
+                        <>
+                          <span className='text-default-500'>
+                            Nombre impreso
+                          </span>
+                          <span className='font-medium'>
+                            {activePrint.name}
+                          </span>
+                        </>
+                      )}
                       <span className='text-default-500'>Tratamiento</span>
                       <span className='font-medium'>
                         {isFoil ? 'Foil' : 'No Foil'}

@@ -7,6 +7,7 @@ import {
 import { TCGType } from '@/lib/types/tcg.types';
 import { CardCondition } from '@/lib/types/card.types';
 import { CardLanguage } from '@/lib/api/schema-types';
+import { ILanguagePrint } from '@/lib/types/language.types';
 
 export type { CardCondition };
 
@@ -106,6 +107,9 @@ export interface IMagicCardVariant {
   stock: number;
   purchasePrice: number | null;
   sellPrice: number | null;
+  language?: CardLanguage | null;
+  name?: string | null;
+  imageUri?: string | null;
 }
 
 export interface IMagicCard {
@@ -120,6 +124,8 @@ export interface IMagicCard {
   availableStock: boolean;
   totalStock: number;
   imageUri: string | null;
+  matchedLanguage?: CardLanguage | null;
+  languagePrints?: ILanguagePrint[] | null;
   variants: IMagicCardVariant[];
 }
 

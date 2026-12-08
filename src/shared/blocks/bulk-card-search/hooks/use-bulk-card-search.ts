@@ -10,6 +10,7 @@ import {
   PokemonBatchCardSearchDocument,
   PokemonBatchCardSearchQuery,
 } from '@/lib/api/generated/catalog-pokemon.generated';
+import { resolveLanguagePrint } from '@/lib/types/language.types';
 import { BulkCardResult, BulkCardData, BulkCardInventoryData } from '../types';
 
 interface UseBulkCardSearchReturn {
@@ -49,16 +50,23 @@ const mapMagicCardToBulkCardData = (card: MagicCard): BulkCardData => {
       sellPrice: null,
     })) || [];
 
+  const matchedPrint = resolveLanguagePrint(
+    card.languagePrints,
+    card.matchedLanguage
+  );
+
   return {
     guid: card.guid,
-    name: card.name,
+    name: matchedPrint?.name ?? card.name,
     edition: card.edition || '',
     collectorNumber: card.collectorNumber || '',
     isFoil: card.isFoil,
     language: card.language,
     sellPrice: card.sellPrice,
     totalStock: card.totalStock,
-    imageUri: card.imageUri,
+    imageUri: matchedPrint?.imageUri ?? card.imageUri,
+    matchedLanguage: card.matchedLanguage,
+    languagePrints: card.languagePrints,
     inventoryCards,
     referencePrice: card.cardMetrics?.priceRetail || null,
   };
@@ -111,16 +119,23 @@ const mapPokemonCardToBulkCardData = (card: PokemonCard): BulkCardData => {
 const mapMagicRelatedCardToBulkCardData = (
   card: MagicRelatedCard
 ): BulkCardData => {
+  const matchedPrint = resolveLanguagePrint(
+    card.languagePrints,
+    card.matchedLanguage
+  );
+
   return {
     guid: card.guid,
-    name: card.name,
+    name: matchedPrint?.name ?? card.name,
     edition: card.edition || '',
     collectorNumber: card.collectorNumber || '',
     isFoil: card.isFoil,
     language: card.language,
     sellPrice: card.sellPrice,
     totalStock: card.totalStock,
-    imageUri: card.imageUri,
+    imageUri: matchedPrint?.imageUri ?? card.imageUri,
+    matchedLanguage: card.matchedLanguage,
+    languagePrints: card.languagePrints,
     inventoryCards: [],
     referencePrice: null,
   };

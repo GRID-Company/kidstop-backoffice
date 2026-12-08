@@ -4,6 +4,7 @@ import { CARD_CONDITIONS } from '@/lib/types/card.types';
 import {
   DEFAULT_CARD_LANGUAGE,
   getCardLanguageOptions,
+  ILanguagePrint,
   LANGUAGE_LABELS,
 } from '@/lib/types/language.types';
 import { CardCondition } from '../../domain/types';
@@ -26,10 +27,13 @@ export interface InventoryCard {
   stock: number;
   purchasePrice: number | null;
   sellPrice: number | null;
+  name?: string | null;
+  imageUri?: string | null;
 }
 
 interface CardDetail {
   language?: CardLanguage | null;
+  languagePrints?: ILanguagePrint[] | null;
   inventoryCards?: Array<{
     guid: string;
     condition: string;
@@ -37,6 +41,8 @@ interface CardDetail {
     stock: number;
     purchasePrice: number | null;
     sellPrice: number | null;
+    name?: string | null;
+    imageUri?: string | null;
   }> | null;
   name?: string;
 }
@@ -93,6 +99,8 @@ export function useCardDetailModal({
       stock: ic.stock,
       purchasePrice: ic.purchasePrice,
       sellPrice: ic.sellPrice,
+      name: ic.name ?? null,
+      imageUri: ic.imageUri ?? null,
     }));
   }, [detail?.inventoryCards, card?.guid]);
 
