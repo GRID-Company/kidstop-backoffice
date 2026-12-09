@@ -166,5 +166,6 @@ query MagicBatchCardSearch($input: BatchSearchMagicCardsInput!) {
       }
       error
     }
+    unparsedLines
   }
 }

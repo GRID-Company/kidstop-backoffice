@@ -144,6 +144,7 @@ export type PokemonBatchCardSearchQuery = {
   pokemonBatchCardSearch: {
     successfulCount: number;
     totalCount: number;
+    unparsedLines: Array<string>;
     results: Array<{
       originalLine: string;
       parsedQuantity: number | null;
@@ -1144,6 +1145,10 @@ export const PokemonBatchCardSearchDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'error' } },
                     ],
                   },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'unparsedLines' },
                 },
               ],
             },

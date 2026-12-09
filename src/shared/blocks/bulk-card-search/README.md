@@ -1,11 +1,12 @@
 # Bulk Card Search Component
 
-Componente compartido para búsqueda masiva de cartas con soporte para formatos Moxfield (Magic) y Limitless (Pokémon).
+Componente compartido para búsqueda masiva de cartas con soporte para múltiples formatos de listas (Moxfield, Scryfall, ManaBox, Archidekt y MTG App CSV en Magic; Limitless en Pokémon).
 
 ## Características
 
 - ✅ Búsqueda masiva con parsing automático de listas
-- ✅ Soporte para Magic (Moxfield) y Pokémon (Limitless)
+- ✅ Selector de formato por TCG (Magic: Moxfield/Scryfall/ManaBox/Archidekt/MTG App CSV; Pokémon: Limitless)
+- ✅ Líneas que no parsean (`unparsedLines`) se muestran como cartas de error removibles
 - ✅ Cards expandibles con best match + related cards
 - ✅ Selección de cartas alternativas mediante radio group
 - ✅ Configuración por carta: condición, cantidad, precio
@@ -101,13 +102,45 @@ function InventoryComponent() {
 4 Rare Candy SVI 191
 ```
 
-### Magic (Moxfield)
+### Magic (Moxfield — default)
 
 ```
 1 Lightning Bolt (4ED) 208
 3 Counterspell (MH2) 267
 4 Island (UNF) 236
 ```
+
+### Magic (Scryfall)
+
+```
+4 Lightning Bolt
+2 Counterspell
+```
+
+### Magic (ManaBox)
+
+```
+3 Verdant Catacombs (MH2) 260
+1 Sol Ring (C21) 125
+```
+
+### Magic (Archidekt)
+
+```
+1x Sol Ring (sld) 2807 [Late Game Ramp]
+2x Command Tower (cmm) 347
+```
+
+### Magic (MTG App CSV)
+
+```
+2,Sol Ring,C21,Commander 2021,125
+1,Command Tower,CMM,Commander Masters,347
+```
+
+El formato se pasa como `input.format` en `magicBatchCardSearch` /
+`pokemonBatchCardSearch`; el backend (`parseCardList`) hace el parsing y
+devuelve `unparsedLines` con las líneas que no reconoció.
 
 ## Arquitectura
 
