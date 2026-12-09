@@ -21,12 +21,14 @@ export const STOCK_STATUSES = {
   AVAILABLE: 'AVAILABLE',
   AWAITING_PICKUP: 'AWAITING_PICKUP',
   UNAVAILABLE: 'UNAVAILABLE',
+  NO_PRICE: 'NO_PRICE',
 } as const;
 
 export const STOCK_STATUS_LABELS: Record<string, string> = {
   [STOCK_STATUSES.AVAILABLE]: 'Disponible',
   [STOCK_STATUSES.AWAITING_PICKUP]: 'Esperando recolección',
   [STOCK_STATUSES.UNAVAILABLE]: 'No disponible',
+  [STOCK_STATUSES.NO_PRICE]: 'Sin precio',
 };
 
 export const STOCK_STATUS_COLORS: Record<
@@ -36,6 +38,7 @@ export const STOCK_STATUS_COLORS: Record<
   [STOCK_STATUSES.AVAILABLE]: 'success',
   [STOCK_STATUSES.AWAITING_PICKUP]: 'warning',
   [STOCK_STATUSES.UNAVAILABLE]: 'danger',
+  [STOCK_STATUSES.NO_PRICE]: 'warning',
 };
 
 export const STOCK_STATUS_OPTIONS = Object.values(STOCK_STATUSES).map(

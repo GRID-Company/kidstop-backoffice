@@ -18,6 +18,7 @@ import {
 } from '@/lib/types/card.types';
 import { DateRange } from '@/lib/types/date.types';
 import CatalogFilterDrawer from '@/features/catalog/ui/components/catalog-filter-drawer';
+import { STOCK_STATUS_OPTIONS } from '../../domain/constants';
 import { InventoryFilters as IInventoryFilters } from '../../domain/types';
 import { useInventoryFilterOptions } from '../hooks/use-inventory-filter-options';
 
@@ -130,6 +131,14 @@ export default function InventoryFilters({
           selectedKeys={filters?.rarity ? [filters.rarity] : []}
           onChange={(e) => onFilterChange('rarity', e.target.value)}
           aria-label='Filtrar por rareza'
+        />
+        <Select
+          placeholder='Todos los estados'
+          label='Estado'
+          items={STOCK_STATUS_OPTIONS}
+          selectedKeys={filters?.stockStatus ? [filters.stockStatus] : []}
+          onChange={(e) => onFilterChange('stockStatus', e.target.value)}
+          aria-label='Filtrar por estado de stock'
         />
         {/* TODO: Oculto temporalmente - Backend no soporta filtro lastSellDate como DateRangeFilter */}
         {/* <DateRangePicker

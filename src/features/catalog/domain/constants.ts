@@ -56,6 +56,7 @@ export const DEFAULT_MARGIN_PERCENTAGE = 30;
 export const STOCK_STATUS_OPTIONS = [
   { label: 'Disponible', value: 'AVAILABLE' },
   { label: 'No disponible', value: 'UNAVAILABLE' },
+  { label: 'Sin precio', value: 'NO_PRICE' },
 ];
 
 export const DEFAULT_HISTORY_LIMIT = 5;

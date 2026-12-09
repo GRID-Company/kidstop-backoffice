@@ -64,6 +64,7 @@ export interface InventoryFilters {
   set?: string;
   edition?: string;
   isFoil?: boolean;
+  stockStatus?: StockStatus;
   search?: string;
   dateRange?: DateRange;
 }

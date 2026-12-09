@@ -84,6 +84,7 @@ export function useInventorySearch() {
           tcg: selectedTCG,
           condition: filters.condition || undefined,
           language: (filters.language as CardLanguage) || undefined,
+          stockStatus: filters.stockStatus || undefined,
           // TODO: Backend no soporta lastSellDate como DateRangeFilter
           // Error: invalid input syntax for type timestamp
           // ...(dateRange && {
