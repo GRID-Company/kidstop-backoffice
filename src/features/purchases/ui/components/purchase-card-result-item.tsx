@@ -83,7 +83,7 @@ export default function PurchaseCardResultItem({
 }: PurchaseCardResultItemProps) {
   const [addState, setAddState] = useState<AddToCartState>({
     ...DEFAULT_ADD_STATE,
-    language: card.language || DEFAULT_CARD_LANGUAGE,
+    language: card.matchedLanguage || card.language || DEFAULT_CARD_LANGUAGE,
     unitBuyPrice: calculateOfferPrice(card.metrics.referencePrice),
   });
   const [isAdding, setIsAdding] = useState(false);
@@ -184,7 +184,7 @@ export default function PurchaseCardResultItem({
               tcgType={card.tcgType}
               isFoil={card.isFoil}
               variant={card.variant}
-              language={card.language}
+              language={card.matchedLanguage || card.language}
               type={card.type}
               hp={card.hp}
               stage={card.stage}

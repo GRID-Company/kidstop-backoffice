@@ -11,7 +11,11 @@ import {
   PokemonBatchCardSearchQuery,
 } from '@/lib/api/generated/catalog-pokemon.generated';
 import { resolveLanguagePrint } from '@/lib/types/language.types';
+import { translateGraphQLError } from '@/lib/utils/graphql-error-handler';
 import { BulkCardResult, BulkCardData, BulkCardInventoryData } from '../types';
+
+const BULK_SEARCH_ERROR_MESSAGE =
+  'No se pudo completar la búsqueda de cartas. Por favor, intenta de nuevo.';
 
 interface UseBulkCardSearchReturn {
   search: (searchText: string, tcgType: TCGType) => Promise<void>;
@@ -259,14 +263,14 @@ export function useBulkCardSearch(): UseBulkCardSearchReturn {
 
   useEffect(() => {
     if (magicError) {
-      setError(magicError.message);
+      setError(translateGraphQLError(magicError, BULK_SEARCH_ERROR_MESSAGE));
       setResults([]);
     }
   }, [magicError]);
 
   useEffect(() => {
     if (pokemonError) {
-      setError(pokemonError.message);
+      setError(translateGraphQLError(pokemonError, BULK_SEARCH_ERROR_MESSAGE));
       setResults([]);
     }
   }, [pokemonError]);

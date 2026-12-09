@@ -62,7 +62,7 @@ export default function BulkCardResultSummary({
             tcgType={tcgType}
             isFoil={card.isFoil}
             variant={card.variant}
-            language={card.language}
+            language={card.matchedLanguage || card.language}
             type={card.type}
             hp={card.hp}
             stage={card.stage}

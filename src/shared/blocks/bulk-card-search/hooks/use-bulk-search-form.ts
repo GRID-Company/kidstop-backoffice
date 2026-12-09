@@ -70,7 +70,10 @@ export function useBulkSearchForm(
         append({
           selectedCardGuid: selectedCard.guid,
           condition: CARD_CONDITIONS.NEAR_MINT,
-          language: selectedCard.language || DEFAULT_CARD_LANGUAGE,
+          language:
+            selectedCard.matchedLanguage ||
+            selectedCard.language ||
+            DEFAULT_CARD_LANGUAGE,
           quantity,
           offerPrice,
         } as BulkCardFormDataPurchases);
@@ -82,7 +85,10 @@ export function useBulkSearchForm(
         append({
           selectedCardGuid: selectedCard.guid,
           condition: CARD_CONDITIONS.NEAR_MINT,
-          language: selectedCard.language || DEFAULT_CARD_LANGUAGE,
+          language:
+            selectedCard.matchedLanguage ||
+            selectedCard.language ||
+            DEFAULT_CARD_LANGUAGE,
           quantity,
           publicPrice: defaultPublicPrice,
         } as BulkCardFormDataInventory);
