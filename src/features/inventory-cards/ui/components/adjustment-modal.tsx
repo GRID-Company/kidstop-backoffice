@@ -53,7 +53,10 @@ import {
   STOCK_STATUS_LABELS,
   STOCK_STATUS_COLORS,
 } from '../../domain/constants';
-import { validateStock } from '../../domain/inventory.domain';
+import {
+  resolveStockStatus,
+  validateStock,
+} from '../../domain/inventory.domain';
 import { useAdjustmentForm } from '../../adapters/forms/use-adjustment-form';
 import { InventoryAdjustmentFormData } from '../../adapters/forms/inventory-adjustment.form.schema';
 import { toAdjustmentFormDefaults } from '../../adapters/mappers/inventory.mapper';
@@ -195,6 +198,7 @@ export default function AdjustmentModal({
         (v) => v.condition === condition
       );
       const stock = variant?.stock ?? 0;
+      const sellPrice = variant?.sellPrice ?? selectedCard.sellPrice ?? 0;
 
       const simulatedItem: IInventoryItem = {
         guid: variant?.guid ?? '',
@@ -217,9 +221,9 @@ export default function AdjustmentModal({
           selectedCard.matchedLanguage) ||
           selectedCard.language) as CardLanguage,
         stock,
-        stockStatus: stock > 0 ? 'AVAILABLE' : 'UNAVAILABLE',
+        stockStatus: resolveStockStatus(stock, sellPrice, null),
         purchasePrice: variant?.purchasePrice ?? 0,
-        sellPrice: variant?.sellPrice ?? selectedCard.sellPrice ?? 0,
+        sellPrice,
         lastSellDate: null,
         avgDaysInInventory: null,
       };

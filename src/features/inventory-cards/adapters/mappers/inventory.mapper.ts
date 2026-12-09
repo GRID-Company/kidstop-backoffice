@@ -3,7 +3,7 @@ import {
   InventoryMovementsQuery,
 } from '@/lib/api/generated/inventory.generated';
 import { IInventoryItem, IInventoryMovement } from '../../domain/types';
-import { STOCK_STATUSES } from '../../domain/constants';
+import { resolveStockStatus } from '../../domain/inventory.domain';
 import { InventoryAdjustmentFormData } from '../forms/inventory-adjustment.form.schema';
 import { CardLanguage } from '@/lib/api/schema-types';
 
@@ -36,8 +36,11 @@ export function fromApiInventoryItem(item: ApiInventoryItem): IInventoryItem {
     condition: item.condition as IInventoryItem['condition'],
     language: item.language as CardLanguage,
     stock: item.stock,
-    stockStatus:
-      item.stock > 0 ? STOCK_STATUSES.AVAILABLE : STOCK_STATUSES.UNAVAILABLE,
+    stockStatus: resolveStockStatus(
+      item.stock,
+      item.sellPrice,
+      item.lastSellDate ? String(item.lastSellDate) : null
+    ),
     purchasePrice: item.purchasePrice ?? 0,
     sellPrice: item.sellPrice ?? 0,
     lastSellDate: item.lastSellDate ? String(item.lastSellDate) : null,

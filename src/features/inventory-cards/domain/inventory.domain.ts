@@ -1,6 +1,15 @@
 import { IPaginatedApiArgs } from '@/lib/types/datatable.types';
-import { DEFAULT_INVENTORY_LIMIT, MOVEMENT_TYPES } from './constants';
-import { IInventoryItem, InventoryFilters, MovementType } from './types';
+import {
+  DEFAULT_INVENTORY_LIMIT,
+  MOVEMENT_TYPES,
+  STOCK_STATUSES,
+} from './constants';
+import {
+  IInventoryItem,
+  InventoryFilters,
+  MovementType,
+  StockStatus,
+} from './types';
 
 export const getInventoryVars = (
   args: IPaginatedApiArgs,
@@ -15,6 +24,19 @@ export const getInventoryVars = (
       },
     },
   };
+};
+
+export const resolveStockStatus = (
+  stock: number,
+  sellPrice: number | null | undefined,
+  lastSellDate: string | null
+): StockStatus => {
+  if (stock > 0) {
+    return sellPrice ? STOCK_STATUSES.AVAILABLE : STOCK_STATUSES.NO_PRICE;
+  }
+  return lastSellDate
+    ? STOCK_STATUSES.AWAITING_PICKUP
+    : STOCK_STATUSES.UNAVAILABLE;
 };
 
 export const calculateMargin = (
