@@ -6,6 +6,8 @@ import { Button } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import toast from 'react-hot-toast';
 import { useSelectedTCGStore } from '@/lib/store/selected-tcg';
+import { TCG_TYPES, TCGType } from '@/lib/types/tcg.types';
+import { CardListFormat } from '@/lib/api/schema-types';
 import { isValidPrice, isValidQuantity } from '@/lib/utils/validation.utils';
 import { useBulkCardSearch } from './hooks/use-bulk-card-search';
 import { useBulkSearchForm } from './hooks/use-bulk-search-form';
@@ -96,6 +98,11 @@ function BulkCardSearchFooter({
   );
 }
 
+const DEFAULT_FORMAT_BY_TCG: Record<TCGType, CardListFormat> = {
+  [TCG_TYPES.MAGIC]: CardListFormat.Moxfield,
+  [TCG_TYPES.POKEMON]: CardListFormat.Limitless,
+};
+
 function BulkCardSearchRoot({
   variant,
   onConfirm,
@@ -104,6 +111,9 @@ function BulkCardSearchRoot({
 }: BulkCardSearchProps) {
   const selectedTCG = useSelectedTCGStore((state) => state.selectedTCG);
   const [searchText, setSearchText] = useState('');
+  const [format, setFormat] = useState<CardListFormat>(
+    DEFAULT_FORMAT_BY_TCG[selectedTCG]
+  );
   const [filteredResults, setFilteredResults] = useState<BulkCardResult[]>([]);
   const resultsRef = useRef<BulkCardSearchResultsHandle>(null);
 
@@ -121,6 +131,10 @@ function BulkCardSearchRoot({
     useBulkSearchForm(variant);
 
   useEffect(() => {
+    setFormat(DEFAULT_FORMAT_BY_TCG[selectedTCG]);
+  }, [selectedTCG]);
+
+  useEffect(() => {
     if (results.length > 0) {
       setFilteredResults(results);
       initializeCards(results);
@@ -130,7 +144,7 @@ function BulkCardSearchRoot({
   const handleSearch = async () => {
     if (!searchText.trim()) return;
     form.setValue('searchText', searchText);
-    await search(searchText, selectedTCG);
+    await search(searchText, selectedTCG, format);
   };
 
   /**
@@ -154,6 +168,13 @@ function BulkCardSearchRoot({
 
   const handleClear = () => {
     setSearchText('');
+    setFilteredResults([]);
+    resetSearch();
+    resetForm();
+  };
+
+  const handleFormatChange = (nextFormat: CardListFormat) => {
+    setFormat(nextFormat);
     setFilteredResults([]);
     resetSearch();
     resetForm();
@@ -207,6 +228,8 @@ function BulkCardSearchRoot({
           onClear={handleClear}
           isLoading={loading}
           tcgType={selectedTCG}
+          format={format}
+          onFormatChange={handleFormatChange}
         />
 
         {error && (

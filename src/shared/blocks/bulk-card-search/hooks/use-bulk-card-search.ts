@@ -11,14 +11,32 @@ import {
   PokemonBatchCardSearchQuery,
 } from '@/lib/api/generated/catalog-pokemon.generated';
 import { resolveLanguagePrint } from '@/lib/types/language.types';
+import { CardListFormat } from '@/lib/api/schema-types';
 import { translateGraphQLError } from '@/lib/utils/graphql-error-handler';
 import { BulkCardResult, BulkCardData, BulkCardInventoryData } from '../types';
 
 const BULK_SEARCH_ERROR_MESSAGE =
   'No se pudo completar la búsqueda de cartas. Por favor, intenta de nuevo.';
 
+const UNPARSED_LINE_ERROR = 'La línea no coincide con el formato seleccionado';
+
+const toUnparsedResult = (line: string): BulkCardResult => ({
+  originalLine: line,
+  parsedQuantity: null,
+  parsedName: null,
+  parsedSet: null,
+  parsedNumber: null,
+  bestMatch: null,
+  relatedCards: [],
+  error: UNPARSED_LINE_ERROR,
+});
+
 interface UseBulkCardSearchReturn {
-  search: (searchText: string, tcgType: TCGType) => Promise<void>;
+  search: (
+    searchText: string,
+    tcgType: TCGType,
+    format?: CardListFormat
+  ) => Promise<void>;
   results: BulkCardResult[];
   loading: boolean;
   error: string | null;
@@ -229,7 +247,10 @@ export function useBulkCardSearch(): UseBulkCardSearchReturn {
             result.relatedCards?.map(mapMagicRelatedCardToBulkCardData) || [],
           error: result.error,
         }));
-      setResults(mappedResults);
+      const unparsedResults = (
+        magicData.magicBatchCardSearch.unparsedLines ?? []
+      ).map(toUnparsedResult);
+      setResults([...mappedResults, ...unparsedResults]);
       setSuccessfulCount(magicData.magicBatchCardSearch.successfulCount ?? 0);
       setTotalCount(magicData.magicBatchCardSearch.totalCount ?? 0);
       setError(null);
@@ -252,7 +273,10 @@ export function useBulkCardSearch(): UseBulkCardSearchReturn {
             result.relatedCards?.map(mapPokemonRelatedCardToBulkCardData) || [],
           error: result.error,
         }));
-      setResults(mappedResults);
+      const unparsedResults = (
+        pokemonData.pokemonBatchCardSearch.unparsedLines ?? []
+      ).map(toUnparsedResult);
+      setResults([...mappedResults, ...unparsedResults]);
       setSuccessfulCount(
         pokemonData.pokemonBatchCardSearch.successfulCount ?? 0
       );
@@ -276,7 +300,7 @@ export function useBulkCardSearch(): UseBulkCardSearchReturn {
   }, [pokemonError]);
 
   const search = useCallback(
-    async (searchText: string, tcgType: TCGType) => {
+    async (searchText: string, tcgType: TCGType, format?: CardListFormat) => {
       if (!searchText.trim()) {
         setResults([]);
         setError(null);
@@ -288,6 +312,7 @@ export function useBulkCardSearch(): UseBulkCardSearchReturn {
           variables: {
             input: {
               searchText: searchText.trim(),
+              format: format ?? CardListFormat.Moxfield,
               withCardsMetrics: true,
             },
           },
@@ -297,6 +322,7 @@ export function useBulkCardSearch(): UseBulkCardSearchReturn {
           variables: {
             input: {
               searchText: searchText.trim(),
+              format: format ?? CardListFormat.Limitless,
               withCardsMetrics: true,
             },
           },
