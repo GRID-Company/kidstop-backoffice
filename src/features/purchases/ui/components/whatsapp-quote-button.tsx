@@ -105,11 +105,11 @@ export default function WhatsAppQuoteButton({
       return;
     }
 
-    void sendQuote(window.open('', '_blank', 'noopener,noreferrer'));
+    void sendQuote(window.open('', '_blank'));
   }, [validation, seller, hasUnsavedChanges, sendQuote]);
 
   const handleConfirmSend = useCallback(async () => {
-    const quoteWindow = window.open('', '_blank', 'noopener,noreferrer');
+    const quoteWindow = window.open('', '_blank');
 
     if (canSaveChanges && onSaveChanges) {
       setSaving(true);
