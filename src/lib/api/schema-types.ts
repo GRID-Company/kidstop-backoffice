@@ -88,14 +88,18 @@ export type BannerGuidsInput = {
 };
 
 export type BatchSearchMagicCardsInput = {
-  /** Multiline text with Magic cards in Moxfield format */
+  /** Provider/export format of the list: MOXFIELD, SCRYFALL, MANABOX, MTG_APP_CSV or ARCHIDEKT. Defaults to MOXFIELD. */
+  format?: InputMaybe<CardListFormat>;
+  /** Multiline text with Magic cards in the selected provider format */
   searchText: Scalars['String']['input'];
   /** Include card metrics for best match (variants metrics + CardKingdom prices). WARNING: Significantly increases response time due to external API calls. */
   withCardsMetrics?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type BatchSearchPokemonCardsInput = {
-  /** Multiline text with Pokemon cards in Limitless format */
+  /** Provider/export format of the list. Pokemon currently supports LIMITLESS only. Defaults to LIMITLESS. */
+  format?: InputMaybe<CardListFormat>;
+  /** Multiline text with Pokemon cards in the selected provider format */
   searchText: Scalars['String']['input'];
   /** Include card metrics for best match (variants metrics + PriceCharting prices). WARNING: Significantly increases response time due to external API calls. */
   withCardsMetrics?: InputMaybe<Scalars['Boolean']['input']>;
@@ -166,6 +170,23 @@ export enum CardLanguage {
 export type CardListExportOutput = {
   downloadUrl: Scalars['String']['output'];
   filename: Scalars['String']['output'];
+};
+
+/** Provider/export format of a pasted card list. Magic supports MOXFIELD, SCRYFALL, MANABOX, MTG_APP_CSV and ARCHIDEKT; Pokemon supports LIMITLESS. */
+export enum CardListFormat {
+  Archidekt = 'ARCHIDEKT',
+  Limitless = 'LIMITLESS',
+  Manabox = 'MANABOX',
+  Moxfield = 'MOXFIELD',
+  MtgAppCsv = 'MTG_APP_CSV',
+  Scryfall = 'SCRYFALL',
+}
+
+export type CardListImportSearchInput = {
+  /** Provider/export format of the list. Magic: MOXFIELD, SCRYFALL, MANABOX, MTG_APP_CSV, ARCHIDEKT. Pokemon: LIMITLESS. */
+  format: CardListFormat;
+  /** Multiline text with the card list in the selected provider format */
+  searchText: Scalars['String']['input'];
 };
 
 export type CardOrderInput = {
@@ -788,6 +809,7 @@ export type MagicCard = {
   isFoil: Scalars['Boolean']['output'];
   keywords?: Maybe<Array<Scalars['String']['output']>>;
   language: CardLanguage;
+  languagePrints?: Maybe<Array<MagicCardLanguagePrint>>;
   layout?: Maybe<Scalars['String']['output']>;
   legalities?: Maybe<Scalars['JSONObject']['output']>;
   manaValue?: Maybe<Scalars['Float']['output']>;
@@ -835,6 +857,8 @@ export type MagicCardBatchSearchResult = {
   successfulCount: Scalars['Float']['output'];
   /** Total number of cards detected (parsed lines) */
   totalCount: Scalars['Float']['output'];
+  /** Input lines that could not be parsed in the selected format */
+  unparsedLines: Array<Scalars['String']['output']>;
 };
 
 export type MagicCardCollection = {
@@ -875,6 +899,7 @@ export type MagicCardInternalDetail = {
   inventoryCards?: Maybe<Array<MagicCardInventoryItemInternal>>;
   isFoil: Scalars['Boolean']['output'];
   language: CardLanguage;
+  languagePrints?: Maybe<Array<MagicCardLanguagePrint>>;
   name: Scalars['String']['output'];
   rarity?: Maybe<Scalars['String']['output']>;
   sellPrice?: Maybe<Scalars['Float']['output']>;
@@ -891,6 +916,8 @@ export type MagicCardInternalItem = {
   inventoryCards?: Maybe<Array<MagicCardInventoryItemInternal>>;
   isFoil: Scalars['Boolean']['output'];
   language: CardLanguage;
+  languagePrints?: Maybe<Array<MagicCardLanguagePrint>>;
+  matchedLanguage?: Maybe<CardLanguage>;
   name: Scalars['String']['output'];
   sellPrice?: Maybe<Scalars['Float']['output']>;
   totalStock: Scalars['Int']['output'];
@@ -899,7 +926,9 @@ export type MagicCardInternalItem = {
 export type MagicCardInventoryItemInternal = {
   condition: Scalars['String']['output'];
   guid: Scalars['String']['output'];
+  imageUri?: Maybe<Scalars['String']['output']>;
   language: Scalars['String']['output'];
+  name?: Maybe<Scalars['String']['output']>;
   purchasePrice?: Maybe<Scalars['Float']['output']>;
   sellPrice?: Maybe<Scalars['Float']['output']>;
   stock: Scalars['Int']['output'];
@@ -907,9 +936,57 @@ export type MagicCardInventoryItemInternal = {
 
 export type MagicCardInventoryItemPublic = {
   condition: Scalars['String']['output'];
+  imageUri?: Maybe<Scalars['String']['output']>;
   language: Scalars['String']['output'];
+  name?: Maybe<Scalars['String']['output']>;
   sellPrice?: Maybe<Scalars['Float']['output']>;
   stock: Scalars['Int']['output'];
+};
+
+export type MagicCardLanguagePrint = {
+  description?: Maybe<Scalars['String']['output']>;
+  finishes?: Maybe<Array<Scalars['String']['output']>>;
+  imageUri?: Maybe<Scalars['String']['output']>;
+  lang: Scalars['String']['output'];
+  language?: Maybe<CardLanguage>;
+  moreImages?: Maybe<Array<MagicImageResolution>>;
+  name?: Maybe<Scalars['String']['output']>;
+  scryfallId?: Maybe<Scalars['String']['output']>;
+  scryfallUri?: Maybe<Scalars['String']['output']>;
+  transformDescription?: Maybe<Scalars['String']['output']>;
+  transformImageUri?: Maybe<Scalars['String']['output']>;
+  transformName?: Maybe<Scalars['String']['output']>;
+  typeLine?: Maybe<Scalars['String']['output']>;
+};
+
+export type MagicCardListImportSearchItem = {
+  /** Best matching card */
+  bestMatch?: Maybe<MagicCardPublicItem>;
+  /** Error message if search failed */
+  error?: Maybe<Scalars['String']['output']>;
+  /** Original line from the search input */
+  originalLine: Scalars['String']['output'];
+  /** Parsed card name */
+  parsedName?: Maybe<Scalars['String']['output']>;
+  /** Parsed collector number */
+  parsedNumber?: Maybe<Scalars['String']['output']>;
+  /** Parsed quantity from the search line */
+  parsedQuantity?: Maybe<Scalars['Float']['output']>;
+  /** Parsed set/edition code */
+  parsedSet?: Maybe<Scalars['String']['output']>;
+  /** Related cards (up to 3) */
+  relatedCards: Array<MagicCardPublicItem>;
+};
+
+export type MagicCardListImportSearchResult = {
+  /** Search results for each line */
+  results: Array<MagicCardListImportSearchItem>;
+  /** Number of successfully matched cards (with bestMatch and no error) */
+  successfulCount: Scalars['Float']['output'];
+  /** Total number of cards detected (parsed lines) */
+  totalCount: Scalars['Float']['output'];
+  /** Input lines that could not be parsed in the selected format */
+  unparsedLines: Array<Scalars['String']['output']>;
 };
 
 export type MagicCardPublicDetail = {
@@ -926,6 +1003,7 @@ export type MagicCardPublicDetail = {
   isFoil: Scalars['Boolean']['output'];
   keywords?: Maybe<Array<Scalars['String']['output']>>;
   language: CardLanguage;
+  languagePrints?: Maybe<Array<MagicCardLanguagePrint>>;
   layout?: Maybe<Scalars['String']['output']>;
   legalities?: Maybe<Scalars['JSONObject']['output']>;
   manaValue?: Maybe<Scalars['Float']['output']>;
@@ -943,6 +1021,8 @@ export type MagicCardPublicItem = {
   imageUri?: Maybe<Scalars['String']['output']>;
   isFoil: Scalars['Boolean']['output'];
   language: CardLanguage;
+  languagePrints?: Maybe<Array<MagicCardLanguagePrint>>;
+  matchedLanguage?: Maybe<CardLanguage>;
   name: Scalars['String']['output'];
   rarity?: Maybe<Scalars['String']['output']>;
   sellPrice?: Maybe<Scalars['Float']['output']>;
@@ -956,6 +1036,7 @@ export type MagicCardRecommended = {
   guid: Scalars['String']['output'];
   imageUri?: Maybe<Scalars['String']['output']>;
   isFoil: Scalars['Boolean']['output'];
+  languagePrints?: Maybe<Array<MagicCardLanguagePrint>>;
   name: Scalars['String']['output'];
   rarity?: Maybe<Scalars['String']['output']>;
   sellPrice?: Maybe<Scalars['Float']['output']>;
@@ -981,6 +1062,8 @@ export type MagicCardSummary = {
   guid: Scalars['String']['output'];
   imageUri?: Maybe<Scalars['String']['output']>;
   isFoil: Scalars['Boolean']['output'];
+  language?: Maybe<CardLanguage>;
+  languagePrints?: Maybe<Array<MagicCardLanguagePrint>>;
   name: Scalars['String']['output'];
   rarity?: Maybe<Scalars['String']['output']>;
 };
@@ -993,6 +1076,8 @@ export type MagicCardTopSold = {
   imageUri?: Maybe<Scalars['String']['output']>;
   isFoil: Scalars['Boolean']['output'];
   language: CardLanguage;
+  languagePrints?: Maybe<Array<MagicCardLanguagePrint>>;
+  matchedLanguage?: Maybe<CardLanguage>;
   name: Scalars['String']['output'];
   rarity?: Maybe<Scalars['String']['output']>;
   sellPrice?: Maybe<Scalars['Float']['output']>;
@@ -1520,6 +1605,8 @@ export type PokemonCardBatchSearchResult = {
   successfulCount: Scalars['Float']['output'];
   /** Total number of cards detected (parsed lines) */
   totalCount: Scalars['Float']['output'];
+  /** Input lines that could not be parsed in the selected format */
+  unparsedLines: Array<Scalars['String']['output']>;
 };
 
 export type PokemonCardCollection = {
@@ -1607,6 +1694,36 @@ export type PokemonCardInventoryItemPublic = {
   language: Scalars['String']['output'];
   sellPrice?: Maybe<Scalars['Float']['output']>;
   stock: Scalars['Int']['output'];
+};
+
+export type PokemonCardListImportSearchItem = {
+  /** Best matching card */
+  bestMatch?: Maybe<PokemonCardPublicItem>;
+  /** Error message if search failed */
+  error?: Maybe<Scalars['String']['output']>;
+  /** Original line from the search input */
+  originalLine: Scalars['String']['output'];
+  /** Parsed card name */
+  parsedName?: Maybe<Scalars['String']['output']>;
+  /** Parsed card number */
+  parsedNumber?: Maybe<Scalars['String']['output']>;
+  /** Parsed quantity from the search line */
+  parsedQuantity?: Maybe<Scalars['Float']['output']>;
+  /** Parsed set code */
+  parsedSet?: Maybe<Scalars['String']['output']>;
+  /** Related cards (up to 3) */
+  relatedCards: Array<PokemonCardPublicItem>;
+};
+
+export type PokemonCardListImportSearchResult = {
+  /** Search results for each line */
+  results: Array<PokemonCardListImportSearchItem>;
+  /** Number of successfully matched cards (with bestMatch and no error) */
+  successfulCount: Scalars['Float']['output'];
+  /** Total number of cards detected (parsed lines) */
+  totalCount: Scalars['Float']['output'];
+  /** Input lines that could not be parsed in the selected format */
+  unparsedLines: Array<Scalars['String']['output']>;
 };
 
 export type PokemonCardPublicDetail = {
@@ -1834,6 +1951,8 @@ export type Query = {
   magicCardInternalDetail: MagicCardInternalDetail;
   /** Get paginated internal list of Magic cards with inventory data */
   magicCardInternalList: PaginatedMagicCardsInternal;
+  /** Parse a Magic card list in the selected provider format and match each line to the catalog, for the carpeta digital list import (client) */
+  magicCardListImportSearch: MagicCardListImportSearchResult;
   /** Get public detail of a single Magic card */
   magicCardPublicDetail: MagicCardPublicDetail;
   /** Get paginated public list of Magic cards with filters and search */
@@ -1876,6 +1995,8 @@ export type Query = {
   pokemonCardInternalDetail: PokemonCardInternalDetail;
   /** Get paginated internal list of Pokemon cards with inventory data */
   pokemonCardInternalList: PaginatedPokemonCardsInternal;
+  /** Parse a Pokemon card list in the selected provider format and match each line to the catalog, for the carpeta digital list import (client) */
+  pokemonCardListImportSearch: PokemonCardListImportSearchResult;
   /** Get public detail of a single Pokemon card */
   pokemonCardPublicDetail: PokemonCardPublicDetail;
   /** Get paginated public list of Pokemon cards with filters and search */
@@ -2000,6 +2121,10 @@ export type QueryMagicCardInternalListArgs = {
   findMagicCardsPublicArgs: FindMagicCardsPublicArgs;
 };
 
+export type QueryMagicCardListImportSearchArgs = {
+  input: CardListImportSearchInput;
+};
+
 export type QueryMagicCardPublicDetailArgs = {
   guid: Scalars['String']['input'];
 };
@@ -2062,6 +2187,10 @@ export type QueryPokemonCardInternalDetailArgs = {
 
 export type QueryPokemonCardInternalListArgs = {
   findPokemonCardsPublicArgs: FindPokemonCardsPublicArgs;
+};
+
+export type QueryPokemonCardListImportSearchArgs = {
+  input: CardListImportSearchInput;
 };
 
 export type QueryPokemonCardPublicDetailArgs = {

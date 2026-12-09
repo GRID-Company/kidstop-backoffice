@@ -1,6 +1,7 @@
 import { TCGType } from '@/lib/types/tcg.types';
 import { CardCondition } from '@/lib/types/card.types';
 import { CardLanguage } from '@/lib/api/schema-types';
+import { ILanguagePrint } from '@/lib/types/language.types';
 
 export type { CardCondition };
 
@@ -105,6 +106,8 @@ export interface ICardSearchResult {
   stage?: string | null;
   isFoil?: boolean | null;
   collectorNumber?: string | null;
+  matchedLanguage?: CardLanguage | null;
+  languagePrints?: ILanguagePrint[] | null;
   metrics: ICardSearchMetrics;
 }
 

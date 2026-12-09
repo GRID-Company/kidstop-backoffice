@@ -52,11 +52,9 @@ interface AddCardModalProps {
 
 function CardSearchResult({
   card,
-  isSelected,
   onPress,
 }: {
   card: CardType;
-  isSelected: boolean;
   onPress: () => void;
 }) {
   const isPokemon = 'setCode' in card;
@@ -67,12 +65,10 @@ function CardSearchResult({
     ? (card as IPokemonCard).setCode
     : (card as IMagicCard).collectorNumber;
   return (
-    <Button
-      variant={isSelected ? 'flat' : 'light'}
-      className={`h-auto w-full justify-start gap-3 px-3 py-2 ${
-        isSelected ? 'bg-accent/10 border-accent border' : ''
-      }`}
-      onPress={onPress}
+    <button
+      type='button'
+      onClick={onPress}
+      className='border-default-200 hover:bg-default-50 flex items-center gap-3 rounded-lg border p-3 text-left transition'
     >
       <div className='bg-default-100 relative h-14 w-10 shrink-0 overflow-hidden rounded'>
         <CardImage
@@ -91,13 +87,16 @@ function CardSearchResult({
         <span className='text-default-500 truncate text-xs'>
           {cardSet} · {cardCode}
         </span>
-        <div className='flex items-center gap-2'>
-          <span className='text-default-500 text-xs'>
-            Stock: {card.totalStock}
-          </span>
-        </div>
       </div>
-    </Button>
+
+      <Chip
+        size='sm'
+        variant='flat'
+        color={card.totalStock > 0 ? 'success' : 'default'}
+      >
+        {card.totalStock}
+      </Chip>
+    </button>
   );
 }
 
@@ -184,7 +183,7 @@ export default function AddCardModal({
         </DrawerHeader>
 
         <DrawerBody className='flex flex-col gap-6'>
-          <div className='flex flex-col gap-3'>
+          {!selectedCard && (
             <div className='flex flex-col gap-3 sm:flex-row sm:items-end'>
               <div className='sm:flex-1'>
                 <Search
@@ -205,59 +204,69 @@ export default function AddCardModal({
                 className='sm:w-56'
               />
             </div>
+          )}
 
-            {hasSearchCriteria && !loading && (
-              <p className='text-default-400 text-xs'>
-                {searchResults.length}{' '}
-                {searchResults.length === 1
-                  ? 'carta disponible'
-                  : 'cartas disponibles'}
-              </p>
-            )}
+          {!selectedCard && (
+            <div className='flex min-h-0 flex-1 flex-col gap-3'>
+              {hasSearchCriteria && !loading && (
+                <p className='text-default-400 text-xs'>
+                  {searchResults.length}{' '}
+                  {searchResults.length === 1
+                    ? 'carta disponible'
+                    : 'cartas disponibles'}
+                </p>
+              )}
 
-            {loading && hasSearchCriteria && (
-              <div className='flex flex-col gap-1'>
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className='border-default-200 flex items-center gap-3 rounded-lg border p-2'
-                  >
-                    <Skeleton className='h-14 w-10 shrink-0 rounded' />
-                    <div className='flex flex-1 flex-col gap-1.5'>
-                      <Skeleton className='h-3.5 w-2/3 rounded-md' />
-                      <Skeleton className='h-3 w-1/2 rounded-md' />
+              {loading && hasSearchCriteria && (
+                <div className='flex flex-col gap-2'>
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className='border-default-200 flex items-center gap-3 rounded-lg border p-3'
+                    >
+                      <Skeleton className='h-14 w-10 shrink-0 rounded' />
+                      <div className='flex flex-1 flex-col gap-1.5'>
+                        <Skeleton className='h-3.5 w-2/3 rounded-md' />
+                        <Skeleton className='h-3 w-1/2 rounded-md' />
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {searchResults.length > 0 && !selectedCard && !loading && (
-              <ScrollShadow className='max-h-60'>
-                <div className='flex flex-col gap-1'>
-                  {searchResults.map((card) => (
-                    <CardSearchResult
-                      key={card.guid}
-                      card={card}
-                      isSelected={false}
-                      onPress={() => onSelectCard(card)}
-                    />
                   ))}
                 </div>
-              </ScrollShadow>
-            )}
+              )}
 
-            {hasSearchCriteria &&
-              searchResults.length === 0 &&
-              !selectedCard && (
-                <div className='text-default-400 flex flex-col items-center gap-2 py-6'>
+              {searchResults.length > 0 && !loading && (
+                <ScrollShadow className='-mx-1 min-h-0 flex-1 px-1'>
+                  <div className='flex flex-col gap-2'>
+                    {searchResults.map((card) => (
+                      <CardSearchResult
+                        key={card.guid}
+                        card={card}
+                        onPress={() => onSelectCard(card)}
+                      />
+                    ))}
+                  </div>
+                </ScrollShadow>
+              )}
+
+              {hasSearchCriteria && !loading && searchResults.length === 0 && (
+                <div className='text-default-400 flex flex-1 flex-col items-center justify-center gap-2'>
                   <Icon icon='lucide:search-x' width={32} />
                   <p className='text-sm'>
                     No se encontraron cartas disponibles
                   </p>
                 </div>
               )}
-          </div>
+
+              {!hasSearchCriteria && (
+                <div className='text-default-400 flex flex-1 flex-col items-center justify-center gap-3'>
+                  <Icon icon='lucide:search' width={40} />
+                  <p className='text-sm'>
+                    Busca una carta para agregarla a Most Wanted
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           {selectedCard && (
             <>
@@ -312,15 +321,6 @@ export default function AddCardModal({
                 </Button>
               </form>
             </>
-          )}
-
-          {!selectedCard && !hasSearchCriteria && (
-            <div className='text-default-400 flex flex-col items-center gap-3 py-10'>
-              <Icon icon='lucide:search' width={40} />
-              <p className='text-sm'>
-                Busca una carta para agregarla a Most Wanted
-              </p>
-            </div>
           )}
         </DrawerBody>
 

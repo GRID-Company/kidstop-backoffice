@@ -1,5 +1,6 @@
 import { generateTemporaryItemGuid } from '@/shared/utils/guid-utils';
 import { CardLanguage } from '@/lib/api/schema-types';
+import { findLanguagePrint } from '@/lib/types/language.types';
 import {
   CardCondition,
   ICardSearchResult,
@@ -26,7 +27,9 @@ export function mapCardSearchResultToPurchaseItem(
     ),
     cardGuid: card.guid,
     cardName: card.name,
-    cardImageUrl: card.imageUrl,
+    cardImageUrl:
+      findLanguagePrint(card.languagePrints, config.language)?.imageUri ??
+      card.imageUrl,
     setName: card.setName,
     setCode: card.setCode || card.collectorNumber || '',
     cardNumber: card.number ? `#${card.number}` : undefined,

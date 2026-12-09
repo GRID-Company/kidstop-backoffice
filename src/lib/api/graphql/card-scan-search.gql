@@ -82,12 +82,21 @@ query MagicCardScanSearch($input: CardScanSearchInput!) {
       totalStock
       imageUri
       language
+      matchedLanguage
+      languagePrints {
+        lang
+        language
+        name
+        imageUri
+      }
       inventoryCards {
         guid
         condition
         stock
         purchasePrice
         sellPrice
+        name
+        imageUri
       }
       cardMetrics {
         variantsMetrics {
@@ -113,6 +122,13 @@ query MagicCardScanSearch($input: CardScanSearchInput!) {
       totalStock
       imageUri
       language
+      matchedLanguage
+      languagePrints {
+        lang
+        language
+        name
+        imageUri
+      }
     }
     aiResolved {
       name

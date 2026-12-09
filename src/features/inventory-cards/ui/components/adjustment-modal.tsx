@@ -213,7 +213,9 @@ export default function AdjustmentModal({
         imageUrl: selectedCard.imageUri ?? '',
         tcg: selectedTCG,
         condition: condition as CardCondition,
-        language: selectedCard.language as CardLanguage,
+        language: (('matchedLanguage' in selectedCard &&
+          selectedCard.matchedLanguage) ||
+          selectedCard.language) as CardLanguage,
         stock,
         stockStatus: stock > 0 ? 'AVAILABLE' : 'UNAVAILABLE',
         purchasePrice: variant?.purchasePrice ?? 0,

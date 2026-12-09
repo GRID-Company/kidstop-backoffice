@@ -1,6 +1,8 @@
 import { PokemonCardInternalListQuery } from '@/lib/api/generated/catalog-pokemon.generated';
 import { MagicCardInternalListQuery } from '@/lib/api/generated/catalog-magic.generated';
 import { ICardVariant, IPokemonCard, IMagicCard } from '../../domain/types';
+import { CardLanguage } from '@/lib/api/schema-types';
+import { resolveLanguagePrint } from '@/lib/types/language.types';
 import { CardPriceFormData } from '../forms/card-price.form.schema';
 
 type PokemonCardInternalItem = NonNullable<
@@ -70,9 +72,13 @@ export function toPokemonCard(item: PokemonCardInternalItem): IPokemonCard {
 }
 
 export function toMagicCard(item: MagicCardInternalItem): IMagicCard {
+  const matchedPrint = resolveLanguagePrint(
+    item.languagePrints,
+    item.matchedLanguage
+  );
   return {
     guid: item.guid,
-    name: item.name,
+    name: matchedPrint?.name ?? item.name,
     language: item.language ?? null,
     edition: item.edition ?? null,
     collectorNumber: item.collectorNumber ?? null,
@@ -81,13 +87,18 @@ export function toMagicCard(item: MagicCardInternalItem): IMagicCard {
     sellPrice: item.sellPrice ?? null,
     availableStock: item.availableStock,
     totalStock: item.totalStock,
-    imageUri: item.imageUri ?? null,
+    imageUri: matchedPrint?.imageUri ?? item.imageUri ?? null,
+    matchedLanguage: item.matchedLanguage,
+    languagePrints: item.languagePrints,
     variants: (item.inventoryCards ?? []).map((ic) => ({
       guid: ic.guid,
       condition: ic.condition,
       stock: ic.stock,
       purchasePrice: ic.purchasePrice ?? null,
       sellPrice: ic.sellPrice ?? null,
+      language: (ic.language ?? null) as CardLanguage | null,
+      name: ic.name ?? null,
+      imageUri: ic.imageUri ?? null,
     })),
   };
 }

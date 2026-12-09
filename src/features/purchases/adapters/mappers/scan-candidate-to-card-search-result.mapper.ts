@@ -21,6 +21,8 @@ export function mapScanCandidateToCardSearchResult(
     stage: candidate.stage,
     isFoil: candidate.isFoil,
     collectorNumber: candidate.collectorNumber,
+    matchedLanguage: candidate.matchedLanguage,
+    languagePrints: candidate.languagePrints,
     metrics: {
       referencePrice: candidate.referencePrice ?? candidate.sellPrice ?? 0,
       currentStock: candidate.totalStock,

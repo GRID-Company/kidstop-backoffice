@@ -19,6 +19,13 @@ export type MagicCardInternalListQuery = {
       availableStock: boolean;
       totalStock: number;
       imageUri: string | null;
+      matchedLanguage: Types.CardLanguage | null;
+      languagePrints: Array<{
+        lang: string;
+        language: Types.CardLanguage | null;
+        name: string | null;
+        imageUri: string | null;
+      }> | null;
       inventoryCards: Array<{
         guid: string;
         condition: string;
@@ -26,6 +33,8 @@ export type MagicCardInternalListQuery = {
         stock: number;
         purchasePrice: number | null;
         sellPrice: number | null;
+        name: string | null;
+        imageUri: string | null;
       }> | null;
     }> | null;
   };
@@ -47,6 +56,21 @@ export type MagicCardInternalDetailQuery = {
     sellPrice: number | null;
     totalStock: number;
     imageUri: string | null;
+    languagePrints: Array<{
+      lang: string;
+      language: Types.CardLanguage | null;
+      name: string | null;
+      typeLine: string | null;
+      description: string | null;
+      imageUri: string | null;
+      transformName: string | null;
+      transformImageUri: string | null;
+      transformDescription: string | null;
+      finishes: Array<string> | null;
+      scryfallId: string | null;
+      scryfallUri: string | null;
+      moreImages: Array<{ resolution: string; imageUrl: string }> | null;
+    }> | null;
     inventoryCards: Array<{
       guid: string;
       condition: string;
@@ -54,6 +78,8 @@ export type MagicCardInternalDetailQuery = {
       stock: number;
       purchasePrice: number | null;
       sellPrice: number | null;
+      name: string | null;
+      imageUri: string | null;
     }> | null;
   };
 };
@@ -121,6 +147,13 @@ export type MagicBatchCardSearchQuery = {
         isFoil: boolean;
         sellPrice: number | null;
         totalStock: number;
+        matchedLanguage: Types.CardLanguage | null;
+        languagePrints: Array<{
+          lang: string;
+          language: Types.CardLanguage | null;
+          name: string | null;
+          imageUri: string | null;
+        }> | null;
         cardMetrics: {
           priceRetail: number | null;
           priceBuy: number | null;
@@ -144,6 +177,13 @@ export type MagicBatchCardSearchQuery = {
         isFoil: boolean;
         sellPrice: number | null;
         totalStock: number;
+        matchedLanguage: Types.CardLanguage | null;
+        languagePrints: Array<{
+          lang: string;
+          language: Types.CardLanguage | null;
+          name: string | null;
+          imageUri: string | null;
+        }> | null;
       }>;
     }>;
   };
@@ -233,6 +273,35 @@ export const MagicCardInternalListDocument = {
                       },
                       {
                         kind: 'Field',
+                        name: { kind: 'Name', value: 'matchedLanguage' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'languagePrints' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'lang' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'language' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'name' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'imageUri' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
                         name: { kind: 'Name', value: 'inventoryCards' },
                         selectionSet: {
                           kind: 'SelectionSet',
@@ -260,6 +329,14 @@ export const MagicCardInternalListDocument = {
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'sellPrice' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'name' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'imageUri' },
                             },
                           ],
                         },
@@ -333,6 +410,74 @@ export const MagicCardInternalDetailDocument = {
                 { kind: 'Field', name: { kind: 'Name', value: 'imageUri' } },
                 {
                   kind: 'Field',
+                  name: { kind: 'Name', value: 'languagePrints' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'language' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'typeLine' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'description' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'imageUri' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'moreImages' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'resolution' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'imageUrl' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'transformName' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'transformImageUri' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'transformDescription' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'finishes' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'scryfallId' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'scryfallUri' },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
                   name: { kind: 'Name', value: 'inventoryCards' },
                   selectionSet: {
                     kind: 'SelectionSet',
@@ -354,6 +499,11 @@ export const MagicCardInternalDetailDocument = {
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'sellPrice' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'imageUri' },
                       },
                     ],
                   },
@@ -621,6 +771,35 @@ export const MagicBatchCardSearchDocument = {
                             },
                             {
                               kind: 'Field',
+                              name: { kind: 'Name', value: 'matchedLanguage' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'languagePrints' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'lang' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'language' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'name' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'imageUri' },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'cardMetrics' },
                               selectionSet: {
                                 kind: 'SelectionSet',
@@ -737,6 +916,35 @@ export const MagicBatchCardSearchDocument = {
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'totalStock' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'matchedLanguage' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'languagePrints' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'lang' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'language' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'name' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'imageUri' },
+                                  },
+                                ],
+                              },
                             },
                           ],
                         },

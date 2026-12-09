@@ -23,6 +23,7 @@ import {
   IPokemonCollection,
   IMagicCollection,
 } from '@/features/catalog/domain/types';
+import { resolveLanguagePrint } from '@/lib/types/language.types';
 import { ICardSearchResult } from '../../domain/types';
 
 export function useCardSearch() {
@@ -190,19 +191,25 @@ export function useCardSearch() {
     if (selectedTCG === TCG_TYPES.MAGIC) {
       if (!magicData?.magicCardInternalList?.data) return [];
 
-      return magicData.magicCardInternalList.data.map(
-        (card): ICardSearchResult => ({
+      return magicData.magicCardInternalList.data.map((card) => {
+        const matchedPrint = resolveLanguagePrint(
+          card.languagePrints,
+          card.matchedLanguage
+        );
+        const result: ICardSearchResult = {
           guid: card.guid,
-          name: card.name,
+          name: matchedPrint?.name ?? card.name,
           setName: card.edition || '',
           setCode: '',
           number: card.collectorNumber || '',
           rarity: '',
-          imageUrl: card.imageUri || '',
+          imageUrl: matchedPrint?.imageUri ?? card.imageUri ?? '',
           tcgType: TCG_TYPES.MAGIC,
           language: card.language,
           isFoil: card.isFoil,
           collectorNumber: card.collectorNumber,
+          matchedLanguage: card.matchedLanguage,
+          languagePrints: card.languagePrints,
           metrics: {
             referencePrice: card.sellPrice || 0,
             currentStock: card.availableStock ? 1 : 0,
@@ -210,8 +217,9 @@ export function useCardSearch() {
             daysInInventory: 0,
             wishlistCount: 0,
           },
-        })
-      );
+        };
+        return result;
+      });
     }
 
     return [];

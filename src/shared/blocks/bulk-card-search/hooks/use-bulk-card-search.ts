@@ -10,7 +10,12 @@ import {
   PokemonBatchCardSearchDocument,
   PokemonBatchCardSearchQuery,
 } from '@/lib/api/generated/catalog-pokemon.generated';
+import { resolveLanguagePrint } from '@/lib/types/language.types';
+import { translateGraphQLError } from '@/lib/utils/graphql-error-handler';
 import { BulkCardResult, BulkCardData, BulkCardInventoryData } from '../types';
+
+const BULK_SEARCH_ERROR_MESSAGE =
+  'No se pudo completar la búsqueda de cartas. Por favor, intenta de nuevo.';
 
 interface UseBulkCardSearchReturn {
   search: (searchText: string, tcgType: TCGType) => Promise<void>;
@@ -49,16 +54,23 @@ const mapMagicCardToBulkCardData = (card: MagicCard): BulkCardData => {
       sellPrice: null,
     })) || [];
 
+  const matchedPrint = resolveLanguagePrint(
+    card.languagePrints,
+    card.matchedLanguage
+  );
+
   return {
     guid: card.guid,
-    name: card.name,
+    name: matchedPrint?.name ?? card.name,
     edition: card.edition || '',
     collectorNumber: card.collectorNumber || '',
     isFoil: card.isFoil,
     language: card.language,
     sellPrice: card.sellPrice,
     totalStock: card.totalStock,
-    imageUri: card.imageUri,
+    imageUri: matchedPrint?.imageUri ?? card.imageUri,
+    matchedLanguage: card.matchedLanguage,
+    languagePrints: card.languagePrints,
     inventoryCards,
     referencePrice: card.cardMetrics?.priceRetail || null,
   };
@@ -111,16 +123,23 @@ const mapPokemonCardToBulkCardData = (card: PokemonCard): BulkCardData => {
 const mapMagicRelatedCardToBulkCardData = (
   card: MagicRelatedCard
 ): BulkCardData => {
+  const matchedPrint = resolveLanguagePrint(
+    card.languagePrints,
+    card.matchedLanguage
+  );
+
   return {
     guid: card.guid,
-    name: card.name,
+    name: matchedPrint?.name ?? card.name,
     edition: card.edition || '',
     collectorNumber: card.collectorNumber || '',
     isFoil: card.isFoil,
     language: card.language,
     sellPrice: card.sellPrice,
     totalStock: card.totalStock,
-    imageUri: card.imageUri,
+    imageUri: matchedPrint?.imageUri ?? card.imageUri,
+    matchedLanguage: card.matchedLanguage,
+    languagePrints: card.languagePrints,
     inventoryCards: [],
     referencePrice: null,
   };
@@ -244,14 +263,14 @@ export function useBulkCardSearch(): UseBulkCardSearchReturn {
 
   useEffect(() => {
     if (magicError) {
-      setError(magicError.message);
+      setError(translateGraphQLError(magicError, BULK_SEARCH_ERROR_MESSAGE));
       setResults([]);
     }
   }, [magicError]);
 
   useEffect(() => {
     if (pokemonError) {
-      setError(pokemonError.message);
+      setError(translateGraphQLError(pokemonError, BULK_SEARCH_ERROR_MESSAGE));
       setResults([]);
     }
   }, [pokemonError]);

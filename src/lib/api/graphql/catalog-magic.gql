@@ -13,6 +13,13 @@ query MagicCardInternalList(
       availableStock
       totalStock
       imageUri
+      matchedLanguage
+      languagePrints {
+        lang
+        language
+        name
+        imageUri
+      }
       inventoryCards {
         guid
         condition
@@ -20,6 +27,8 @@ query MagicCardInternalList(
         stock
         purchasePrice
         sellPrice
+        name
+        imageUri
       }
     }
     count
@@ -38,6 +47,24 @@ query MagicCardInternalDetail($guid: String!) {
     sellPrice
     totalStock
     imageUri
+    languagePrints {
+      lang
+      language
+      name
+      typeLine
+      description
+      imageUri
+      moreImages {
+        resolution
+        imageUrl
+      }
+      transformName
+      transformImageUri
+      transformDescription
+      finishes
+      scryfallId
+      scryfallUri
+    }
     inventoryCards {
       guid
       condition
@@ -45,6 +72,8 @@ query MagicCardInternalDetail($guid: String!) {
       stock
       purchasePrice
       sellPrice
+      name
+      imageUri
     }
   }
 }
@@ -97,6 +126,13 @@ query MagicBatchCardSearch($input: BatchSearchMagicCardsInput!) {
         isFoil
         sellPrice
         totalStock
+        matchedLanguage
+        languagePrints {
+          lang
+          language
+          name
+          imageUri
+        }
         cardMetrics {
           variantsMetrics {
             condition
@@ -120,6 +156,13 @@ query MagicBatchCardSearch($input: BatchSearchMagicCardsInput!) {
         isFoil
         sellPrice
         totalStock
+        matchedLanguage
+        languagePrints {
+          lang
+          language
+          name
+          imageUri
+        }
       }
       error
     }

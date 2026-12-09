@@ -29,8 +29,9 @@ export default function MagicCardGridItem({
       accent: !card.isFoil,
     },
   ];
-  if (card.language) {
-    metaChips.push({ label: LANGUAGE_LABELS[card.language] });
+  const displayLanguage = card.matchedLanguage ?? card.language;
+  if (displayLanguage) {
+    metaChips.push({ label: LANGUAGE_LABELS[displayLanguage] });
   }
 
   return (

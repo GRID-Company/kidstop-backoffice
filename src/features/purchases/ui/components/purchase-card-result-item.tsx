@@ -31,7 +31,10 @@ import {
 } from '../../domain/constants';
 import { getItemKey } from '../../domain/purchases.domain';
 import { CardLanguage } from '@/lib/api/schema-types';
-import { DEFAULT_CARD_LANGUAGE } from '@/lib/types/language.types';
+import {
+  DEFAULT_CARD_LANGUAGE,
+  findLanguagePrint,
+} from '@/lib/types/language.types';
 import { LanguageSelector } from '@/shared/components/language-selector';
 import { useCardVariantMetrics } from '../hooks/use-card-variant-metrics';
 import { usePrivacyModeStore } from '@/lib/store/privacy-mode';
@@ -80,7 +83,7 @@ export default function PurchaseCardResultItem({
 }: PurchaseCardResultItemProps) {
   const [addState, setAddState] = useState<AddToCartState>({
     ...DEFAULT_ADD_STATE,
-    language: card.language || DEFAULT_CARD_LANGUAGE,
+    language: card.matchedLanguage || card.language || DEFAULT_CARD_LANGUAGE,
     unitBuyPrice: calculateOfferPrice(card.metrics.referencePrice),
   });
   const [isAdding, setIsAdding] = useState(false);
@@ -142,6 +145,9 @@ export default function PurchaseCardResultItem({
   }, [card, addState, onAdd, referencePrice, isAlreadyAdded]);
 
   const displayMetrics = variantMetrics || card.metrics;
+  const displayImageUrl =
+    findLanguagePrint(card.languagePrints, addState.language)?.imageUri ??
+    card.imageUrl;
 
   return (
     <KidstopCard className='w-full' data-testid='purchase-card-result-item'>
@@ -153,7 +159,7 @@ export default function PurchaseCardResultItem({
         >
           <div className='bg-default-100 relative h-[90px] w-[65px] shrink-0 overflow-hidden rounded-md xl:h-[100px] xl:w-[72px]'>
             <CardImage
-              src={card.imageUrl}
+              src={displayImageUrl}
               alt={card.name}
               tcgType={card.tcgType}
               containerClassName='absolute inset-0'
@@ -178,7 +184,7 @@ export default function PurchaseCardResultItem({
               tcgType={card.tcgType}
               isFoil={card.isFoil}
               variant={card.variant}
-              language={card.language}
+              language={card.matchedLanguage || card.language}
               type={card.type}
               hp={card.hp}
               stage={card.stage}

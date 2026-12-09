@@ -7,6 +7,7 @@ import type {
   ICardScanAiResolved,
   ICardSearchResponse,
 } from '../../domain/types';
+import { resolveLanguagePrint } from '@/lib/types/language.types';
 
 type PokemonScanItem =
   | NonNullable<
@@ -51,25 +52,33 @@ const mapPokemonItemToCandidate = (
 const mapMagicItemToCandidate = (
   item: MagicScanItem,
   isBestMatch: boolean
-): ICardCandidate => ({
-  guid: item.guid,
-  game: 'magic',
-  name: item.name,
-  setName: item.edition,
-  setCode: null,
-  collectorNumber: item.collectorNumber,
-  imageUrl: item.imageUri,
-  language: item.language,
-  isFoil: item.isFoil,
-  variant: null,
-  sellPrice: item.sellPrice,
-  referencePrice:
-    ('cardMetrics' in item ? item.cardMetrics?.priceRetail : null) ??
-    item.sellPrice,
-  totalStock: item.totalStock,
-  availableStock: item.availableStock,
-  isBestMatch,
-});
+): ICardCandidate => {
+  const matchedPrint = resolveLanguagePrint(
+    item.languagePrints,
+    item.matchedLanguage
+  );
+  return {
+    guid: item.guid,
+    game: 'magic',
+    name: matchedPrint?.name ?? item.name,
+    setName: item.edition,
+    setCode: null,
+    collectorNumber: item.collectorNumber,
+    imageUrl: matchedPrint?.imageUri ?? item.imageUri,
+    language: item.language,
+    isFoil: item.isFoil,
+    variant: null,
+    sellPrice: item.sellPrice,
+    referencePrice:
+      ('cardMetrics' in item ? item.cardMetrics?.priceRetail : null) ??
+      item.sellPrice,
+    totalStock: item.totalStock,
+    availableStock: item.availableStock,
+    isBestMatch,
+    matchedLanguage: item.matchedLanguage,
+    languagePrints: item.languagePrints,
+  };
+};
 
 const mapAiResolvedFromApi = (api: AiResolvedApi): ICardScanAiResolved => ({
   name: api.name,
