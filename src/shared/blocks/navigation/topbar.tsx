@@ -84,7 +84,7 @@ export default function Topbar({ className }: { className?: string }) {
               <NavbarMenuItem key={`${option.label}-${index}`}>
                 <Link
                   color='primary'
-                  className={`text-foreground mb-2 flex h-12 items-center gap-4 rounded-lg px-4 !opacity-100 hover:bg-[#CDD3E8] ${
+                  className={`text-foreground mb-2 flex h-12 w-full items-center gap-4 rounded-lg px-4 !opacity-100 hover:bg-[#CDD3E8] ${
                     isActive ? '!bg-[#CDD3E8]' : ''
                   }`}
                   onPress={() => {

@@ -339,6 +339,9 @@ export default function PurchaseCardResultItem({
                   setAddState((s) => ({ ...s, quantity: qty }));
                 }
               }}
+              onBlur={(e) => {
+                e.target.value = String(addState.quantity);
+              }}
               classNames={{
                 inputWrapper: 'border-[1px] bg-white',
                 input: 'text-center',
@@ -360,6 +363,9 @@ export default function PurchaseCardResultItem({
                 if (isValid) {
                   setAddState((s) => ({ ...s, unitBuyPrice: price }));
                 }
+              }}
+              onBlur={(e) => {
+                e.target.value = String(addState.unitBuyPrice);
               }}
               startContent={<span className='text-default-400 text-xs'>$</span>}
               classNames={{

@@ -30,6 +30,7 @@ interface InventoryFiltersProps {
   hasActiveFilters: boolean;
   activeFilterCount: number;
   resultCount: number;
+  isLoading?: boolean;
   selectedTCG: TCGType;
   dateRange?: DateRange;
   filters?: Omit<IInventoryFilters, 'search' | 'dateRange'>;
@@ -44,6 +45,7 @@ export default function InventoryFilters({
   hasActiveFilters,
   activeFilterCount,
   resultCount,
+  isLoading = false,
   selectedTCG,
   dateRange,
   filters,
@@ -152,10 +154,16 @@ export default function InventoryFilters({
 
       <div className='flex items-center justify-between'>
         <p className='text-sm'>
-          <span className='text-accent font-semibold'>{resultCount}</span>{' '}
-          <span className='text-content-tertiary'>
-            {resultCount === 1 ? 'item encontrado' : 'items encontrados'}
-          </span>
+          {isLoading ? (
+            <span className='text-content-tertiary'>Buscando...</span>
+          ) : (
+            <>
+              <span className='text-accent font-semibold'>{resultCount}</span>{' '}
+              <span className='text-content-tertiary'>
+                {resultCount === 1 ? 'item encontrado' : 'items encontrados'}
+              </span>
+            </>
+          )}
         </p>
         {hasActiveFilters && (
           <Button

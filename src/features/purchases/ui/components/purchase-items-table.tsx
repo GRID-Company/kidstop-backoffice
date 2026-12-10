@@ -303,6 +303,9 @@ export default function PurchaseItemsTable({
               min={1}
               value={String(item.quantity)}
               onValueChange={(val) => handleQuantityChange(item.guid, val)}
+              onBlur={(e) => {
+                e.target.value = String(item.quantity);
+              }}
               classNames={{
                 inputWrapper: 'border-[1px] bg-white w-full',
                 input: 'text-center',
@@ -335,6 +338,11 @@ export default function PurchaseItemsTable({
               onValueChange={(val) =>
                 handleOfferPriceChange(item.guid, val.replace(/[^\d.]/g, ''))
               }
+              onBlur={(e) => {
+                e.target.value = item.offerPrice.toLocaleString('es-MX', {
+                  maximumFractionDigits: 0,
+                });
+              }}
               startContent={<span className='text-default-400 text-xs'>$</span>}
               classNames={{
                 inputWrapper: 'border-[1px] bg-white w-full pr-1',

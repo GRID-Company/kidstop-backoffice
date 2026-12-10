@@ -32,6 +32,7 @@ export default function SellerSelector<T extends FieldValues>({
     createSeller,
     getSellerById: _getSellerById,
     creating,
+    searching,
   } = useSellers(search);
 
   const sellerOptions: ISelectOption[] = useMemo(
@@ -64,6 +65,7 @@ export default function SellerSelector<T extends FieldValues>({
             placeholder='Buscar vendedor por nombre o teléfono...'
             isRequired
             aria-label='Selector de vendedor'
+            isLoading={searching}
             onInputChange={setSearch}
             onSelectIcon={
               <Icon

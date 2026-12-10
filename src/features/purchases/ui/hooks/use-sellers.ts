@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useMutation, useQuery } from '@apollo/client/react';
 import toast from 'react-hot-toast';
 
+import { useDebounce } from '@/lib/hooks/use-debounce';
 import { ISeller } from '../../domain/types';
 import { SellerFormData } from '../../adapters/forms/seller-form.schema';
 import {
@@ -12,12 +13,14 @@ import {
 } from '@/lib/api/generated/purchases.generated';
 
 export function useSellers(search?: string) {
+  const debouncedSearch = useDebounce(search ?? '', 400);
+
   const { data, loading, refetch } = useQuery(SellersDocument, {
     variables: {
       findSellersArgs: {
         limit: 100,
         skip: 0,
-        search: search || undefined,
+        search: debouncedSearch || undefined,
         sort: {
           column: 'name',
           order: 'ASC',
@@ -26,6 +29,8 @@ export function useSellers(search?: string) {
     },
     fetchPolicy: 'cache-and-network',
   });
+
+  const searching = loading || (search ?? '').trim() !== debouncedSearch.trim();
 
   const [createSellerMutation, { loading: creating }] = useMutation(
     CreateSellerDocument,
@@ -82,13 +87,13 @@ export function useSellers(search?: string) {
   }, [data]);
 
   const filteredSellers = useMemo(() => {
-    if (!search || search.trim() === '') return sellers;
+    if (!debouncedSearch || debouncedSearch.trim() === '') return sellers;
     return sellers.filter(
       (seller) =>
-        seller.name.toLowerCase().includes(search.toLowerCase()) ||
-        seller.phone.includes(search)
+        seller.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        seller.phone.includes(debouncedSearch)
     );
-  }, [sellers, search]);
+  }, [sellers, debouncedSearch]);
 
   const createSeller = useCallback(
     async (data: SellerFormData): Promise<ISeller | undefined> => {
@@ -182,6 +187,7 @@ export function useSellers(search?: string) {
   return {
     sellers: filteredSellers,
     loading,
+    searching,
     createSeller,
     updateSeller,
     deleteSeller,

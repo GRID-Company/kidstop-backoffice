@@ -254,13 +254,17 @@ export function useCardSearch() {
   ).length;
   const hasActiveFilters = activeFilterCount > 0;
 
+  const loading = isPokemon ? pokemonLoading : magicLoading;
+  const isSearching = loading || search.trim() !== debouncedSearch.trim();
+
   return {
     search,
     setSearch,
     results,
     resetSearch,
     selectedTCG,
-    loading: isPokemon ? pokemonLoading : magicLoading,
+    loading,
+    isSearching,
     filters,
     selectedSet,
     handleFilterChange,
