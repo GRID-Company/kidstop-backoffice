@@ -552,23 +552,30 @@ export default function PurchaseDetail({ purchaseId }: PurchaseDetailProps) {
 
                 {(canFinalize ||
                   purchase.status === PURCHASE_STATUS.WAITING_PRICE) && (
-                  <Tooltip content={finalizeTooltipMessage}>
-                    <span>
-                      <Button
-                        className='bg-accent text-white'
-                        startContent={
-                          !mutating ? (
-                            <Icon icon='lucide:check-circle' width={18} />
-                          ) : undefined
-                        }
-                        onPress={handleFinalize}
-                        isDisabled={!canFinalize || mutating}
-                        isLoading={mutating}
-                      >
-                        Finalizar compra
-                      </Button>
-                    </span>
-                  </Tooltip>
+                  <div className='flex flex-col items-start gap-1'>
+                    <Tooltip content={finalizeTooltipMessage}>
+                      <span>
+                        <Button
+                          className='bg-accent text-white'
+                          startContent={
+                            !mutating ? (
+                              <Icon icon='lucide:check-circle' width={18} />
+                            ) : undefined
+                          }
+                          onPress={handleFinalize}
+                          isDisabled={!canFinalize || mutating}
+                          isLoading={mutating}
+                        >
+                          Finalizar compra
+                        </Button>
+                      </span>
+                    </Tooltip>
+                    {!canFinalize && !mutating && (
+                      <span className='text-warning text-xs'>
+                        {finalizeTooltipMessage}
+                      </span>
+                    )}
+                  </div>
                 )}
 
                 {canReject && (

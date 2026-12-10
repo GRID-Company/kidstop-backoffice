@@ -36,6 +36,13 @@ export default function InputForm<T extends FieldValues>({
           field.onChange(value);
         };
 
+        const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+          field.onBlur();
+          if (isNumberInput && e.target.value !== '') {
+            e.target.value = String(field.value ?? '');
+          }
+        };
+
         return (
           <OverrideInput
             isInvalid={invalid}
@@ -43,6 +50,7 @@ export default function InputForm<T extends FieldValues>({
             {...field}
             value={field.value ?? ''}
             onChange={handleChange}
+            onBlur={handleBlur}
           />
         );
       }}

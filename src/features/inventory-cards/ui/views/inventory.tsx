@@ -311,6 +311,7 @@ export default function Inventory() {
                   hasActiveFilters={hasActiveFilters}
                   activeFilterCount={activeFilterCount}
                   resultCount={totalCount}
+                  isLoading={loading}
                   selectedTCG={selectedTCG}
                   dateRange={dateRange}
                   filters={filters}

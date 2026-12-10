@@ -38,7 +38,7 @@ export default function CardSearchWithMetrics({
     setSearch,
     results,
     resetSearch,
-    loading,
+    isSearching,
     selectedTCG,
     filters,
     selectedSet,
@@ -110,8 +110,17 @@ export default function CardSearchWithMetrics({
           </Badge>
           {(search || selectedSet) && (
             <Chip size='sm' variant='flat' className='shrink-0'>
-              {results.length}{' '}
-              {results.length === 1 ? 'resultado' : 'resultados'}
+              {isSearching ? (
+                <span className='flex items-center gap-1'>
+                  <Icon icon='lucide:loader-2' className='animate-spin' />
+                  Buscando…
+                </span>
+              ) : (
+                <>
+                  {results.length}{' '}
+                  {results.length === 1 ? 'resultado' : 'resultados'}
+                </>
+              )}
             </Chip>
           )}
         </div>
@@ -132,7 +141,7 @@ export default function CardSearchWithMetrics({
         genres={genres}
       />
 
-      {loading ? (
+      {isSearching ? (
         <div className='flex flex-col gap-3'>
           {Array.from({ length: 3 }).map((_, i) => (
             <div
